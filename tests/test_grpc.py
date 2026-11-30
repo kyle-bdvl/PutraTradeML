@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Iterator
 
 import grpc
@@ -9,9 +10,10 @@ import pytest
 from grpc_health.v1 import health_pb2, health_pb2_grpc
 from grpc_reflection.v1alpha import reflection_pb2, reflection_pb2_grpc
 
+from putratrademl.adapters.inbound.grpc.server import build_server
+from putratrademl.cli import build_service
+from putratrademl.config import ServerConfig
 from putratrademl.proto import shipment_pb2, shipment_pb2_grpc
-from putratrademl.adapters.inbound.grpc.server import ServerConfig, build_server
-from putratrademl.adapters.outbound.registry import ModelRegistry
 
 CASES = [
     ("1155.KL", "maybank"),
@@ -20,14 +22,16 @@ CASES = [
 
 
 @pytest.fixture(scope="module")
-def channel(registry: ModelRegistry) -> Iterator[grpc.Channel]:
+def channel(artifact_dir: Path) -> Iterator[grpc.Channel]:
     config = ServerConfig(
         host="127.0.0.1",
         port=0,
-        artifact_dir=registry.artifact_dir,
+        artifact_dir=artifact_dir,
         enable_reflection=True,
     )
-    server, port, _ = build_server(config, registry=registry)
+    service = build_service(config)
+    server, port, built_service = build_server(config, service)
+    assert built_service is service
     server.start()
     with grpc.insecure_channel(f"127.0.0.1:{port}") as open_channel:
         yield open_channel

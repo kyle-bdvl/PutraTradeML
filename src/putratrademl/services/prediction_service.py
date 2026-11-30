@@ -28,9 +28,6 @@ class PredictionService:
     def model_info(self, ticker: str) -> ModelManifest:
         return self.get_model(ticker).manifest
 
-    def list_tickers(self) -> list[str]:
-        return list(self._catalog.available_tickers())
-
     def list_models(self) -> list[str]:
         return list(self._catalog.available_tickers())
 

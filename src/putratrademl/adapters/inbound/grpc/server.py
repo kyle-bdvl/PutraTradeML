@@ -11,9 +11,9 @@ from grpc_health.v1 import health, health_pb2, health_pb2_grpc
 from grpc_reflection.v1alpha import reflection
 
 from putratrademl.adapters.inbound.grpc.servicer import ShipmentServicer
-from putratrademl.adapters.outbound.registry import ModelRegistry
 from putratrademl.config import ServerConfig
 from putratrademl.proto import shipment_pb2, shipment_pb2_grpc
+from putratrademl.services.prediction_service import PredictionService
 
 logger = logging.getLogger(__name__)
 
@@ -22,29 +22,24 @@ HEALTH_SERVICE_NAME = health_pb2.DESCRIPTOR.services_by_name["Health"].full_name
 
 
 def build_server(
-    config: ServerConfig | None = None,
-    registry: ModelRegistry | None = None,
-) -> tuple[grpc.Server, int, ModelRegistry]:
+    config: ServerConfig,
+    service: PredictionService,
+) -> tuple[grpc.Server, int, PredictionService]:
     """Create a configured (not yet started) gRPC server.
 
     Returns the server, the actually bound port (port 0 is allowed in tests),
-    and the registry so callers can inspect readiness.
+    and the service so callers can inspect readiness.
     """
-    config = config or ServerConfig()
-    registry = registry or ModelRegistry(config.artifact_dir)
-    if not registry.available_tickers():
-        registry.load()
-
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=config.max_workers))
 
     shipment_pb2_grpc.add_ShipmentServiceServicer_to_server(
-        ShipmentServicer(registry), server
+        ShipmentServicer(service), server
     )
 
     health_servicer = health.HealthServicer()
     status = (
         health_pb2.HealthCheckResponse.SERVING
-        if registry.is_ready()
+        if service.is_ready()
         else health_pb2.HealthCheckResponse.NOT_SERVING
     )
     health_servicer.set("", status)
@@ -64,16 +59,16 @@ def build_server(
         "gRPC server configured host=%s port=%d models=%s ready=%s reflection=%s",
         config.host,
         bound_port,
-        list(registry.available_tickers()),
-        registry.is_ready(),
+        service.list_models(),
+        service.is_ready(),
         config.enable_reflection,
     )
-    return server, bound_port, registry
+    return server, bound_port, service
 
 
-def serve(config: ServerConfig | None = None) -> None:
+def serve(config: ServerConfig, service: PredictionService) -> None:
     """Start the service and block until terminated."""
-    server, bound_port, _ = build_server(config)
+    server, bound_port, _ = build_server(config, service)
 
     def shutdown(signum: int, _frame: object) -> None:
         logger.info("Received signal=%s; stopping gRPC server", signum)

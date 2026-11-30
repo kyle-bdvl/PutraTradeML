@@ -12,7 +12,6 @@ from putratrademl.adapters.inbound.grpc.mappers import (
     to_model_info,
     to_predict_response,
 )
-from putratrademl.adapters.outbound.registry import ModelRegistry
 from putratrademl.domain.errors import (
     FeatureValidationError,
     ModelLoadError,
@@ -27,16 +26,15 @@ logger = logging.getLogger(__name__)
 class ShipmentServicer(shipment_pb2_grpc.ShipmentServiceServicer):
     """Implements model discovery and prediction over the protobuf contract."""
 
-    def __init__(self, registry: ModelRegistry) -> None:
-        self.registry = registry
-        self._service = PredictionService(registry)
+    def __init__(self, service: PredictionService) -> None:
+        self._service = service
 
     def ListModels(
         self,
         request: shipment_pb2.ListModelRequest,
         context: grpc.ServicerContext,
     ) -> shipment_pb2.ListModelResponse:
-        tickers = self._service.list_tickers()
+        tickers = self._service.list_models()
         logger.info("ListModels count=%d tickers=%s", len(tickers), tickers)
         return shipment_pb2.ListModelResponse(tickers=tickers)
 
@@ -49,11 +47,10 @@ class ShipmentServicer(shipment_pb2_grpc.ShipmentServiceServicer):
         if not ticker:
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "ticker must not be empty")
         try:
-            model = self._service.get_model(ticker)
+            manifest = self._service.model_info(ticker)
         except Exception as exc:  # noqa: BLE001 - mapped to a gRPC status below
             abort_with(context, exc)
 
-        manifest = model.manifest
         logger.info("GetModelInfo ticker=%s version=%s", ticker, manifest.model_version)
         return to_model_info(manifest)
 

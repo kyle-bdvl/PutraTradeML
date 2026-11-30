@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 
 from putratrademl.services.prediction_service import PredictionService
-from putratrademl.adapters.outbound.registry import ModelRegistry
 
 CASES = [
     ("1155.KL", "maybank"),
@@ -16,12 +15,11 @@ CASES = [
 
 @pytest.mark.parametrize(("ticker", "slug"), CASES)
 def test_valid_prediction_with_three_probabilities(
-    registry: ModelRegistry,
+    service: PredictionService,
     example_features: dict[str, dict[str, float]],
     ticker: str,
     slug: str,
 ) -> None:
-    service = PredictionService(registry)
     result = service.predict(ticker, example_features[slug])
     model = service.get_model(ticker)
 
@@ -37,12 +35,11 @@ def test_valid_prediction_with_three_probabilities(
 
 @pytest.mark.parametrize(("ticker", "slug"), CASES)
 def test_matches_direct_model_probabilities(
-    registry: ModelRegistry,
+    service: PredictionService,
     example_features: dict[str, dict[str, float]],
     ticker: str,
     slug: str,
 ) -> None:
-    service = PredictionService(registry)
     values = example_features[slug]
     result = service.predict(ticker, values)
     model = service.get_model(ticker)
@@ -54,12 +51,11 @@ def test_matches_direct_model_probabilities(
 
 @pytest.mark.parametrize(("ticker", "slug"), CASES)
 def test_selected_policy_is_applied(
-    registry: ModelRegistry,
+    service: PredictionService,
     example_features: dict[str, dict[str, float]],
     ticker: str,
     slug: str,
 ) -> None:
-    service = PredictionService(registry)
     model = service.get_model(ticker)
     result = service.predict(ticker, example_features[slug])
     probabilities = result.probabilities

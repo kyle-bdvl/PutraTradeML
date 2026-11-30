@@ -1,17 +1,17 @@
-"""Ticker-keyed registry that loads every model artifact exactly once."""
+"""Ticker-keyed catalog that loads artifacts through an injected factory."""
 
 from __future__ import annotations
 
 import logging
 from pathlib import Path
 
-from putratrademl.adapters.outbound.artifact_loader import load_artifact
-from putratrademl.adapters.outbound.xgboost_predictor import XGBoostPredictor
+from putratrademl.adapters.outbound.artifact_loader import load_manifest
 from putratrademl.domain.errors import (
     ModelLoadError,
     ModelNotFoundError,
     ModelRegistryError,
 )
+from putratrademl.domain.ports import Predictor, PredictorFactory
 
 logger = logging.getLogger(__name__)
 
@@ -24,9 +24,14 @@ def slugify(name: str) -> str:
 class ModelRegistry:
     """Discover and verify all available stock models."""
 
-    def __init__(self, artifact_dir: Path | str) -> None:
+    def __init__(
+        self,
+        artifact_dir: Path | str,
+        predictor_factory: PredictorFactory,
+    ) -> None:
         self.artifact_dir = Path(artifact_dir)
-        self._models: dict[str, XGBoostPredictor] = {}
+        self._predictor_factory = predictor_factory
+        self._models: dict[str, Predictor] = {}
         self._errors: dict[str, str] = {}
 
     def load(self) -> None:
@@ -39,8 +44,8 @@ class ModelRegistry:
 
         for directory in sorted(path for path in self.artifact_dir.iterdir() if path.is_dir()):
             try:
-                predictor = load_artifact(directory)
-                manifest = predictor.manifest
+                manifest, artifact_dir = load_manifest(directory)
+                predictor = self._predictor_factory(artifact_dir, manifest)
                 stock_name = manifest.stock_name
                 if stock_name is not None:
                     expected_slug = slugify(stock_name)
@@ -66,7 +71,7 @@ class ModelRegistry:
         if not self._models:
             logger.error("No usable model artifacts found in %s", self.artifact_dir)
 
-    def get(self, ticker: str) -> XGBoostPredictor:
+    def get(self, ticker: str) -> Predictor:
         """Return the model registered for ``ticker``."""
         if not isinstance(ticker, str) or not ticker.strip():
             raise ModelNotFoundError("Ticker must be a non-empty string.")
