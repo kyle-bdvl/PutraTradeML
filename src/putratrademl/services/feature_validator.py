@@ -6,17 +6,8 @@ import math
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from putratrademl.shipment.schemas import ModelManifest
-
-
-class FeatureValidationError(ValueError):
-    """A feature payload does not match the trained model's exact schema."""
-
-    def __init__(self, code: str, message: str, details: Sequence[str] | None = None) -> None:
-        super().__init__(message)
-        self.code = code
-        self.message = message
-        self.details = tuple(details or ())
+from putratrademl.domain.errors import FeatureValidationError
+from putratrademl.domain.models import ModelManifest
 
 
 def validate_features(

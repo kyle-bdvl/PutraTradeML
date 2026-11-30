@@ -9,19 +9,15 @@ import numpy as np
 import pandas as pd
 from xgboost import DMatrix
 
+from putratrademl.domain.errors import ShapError
+from putratrademl.domain.models import (
+    DEFAULT_SHAP_SCALE,
+    FeatureContribution,
+    ModelManifest,
+    PredictionResult,
+)
 from putratrademl.shipment.inference import predicted_class_index
 from putratrademl.shipment.model_registry import LoadedModel
-from putratrademl.shipment.schemas import FeatureContribution, ModelManifest, PredictionResult
-
-DEFAULT_SHAP_SCALE = (
-    "Raw class-margin contributions (log-odds-like). For the predicted class, "
-    "base value + sum(feature contributions) = model margin; these are not "
-    "probability percentage points."
-)
-
-
-class ShapError(RuntimeError):
-    """SHAP computation failed; no explanation should be fabricated."""
 
 
 def _extract_class_contributions(

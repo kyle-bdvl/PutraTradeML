@@ -8,12 +8,9 @@ from typing import Mapping
 import numpy as np
 import pandas as pd
 
+from putratrademl.domain.errors import InferenceError
+from putratrademl.domain.models import ModelManifest, PredictionResult
 from putratrademl.shipment.model_registry import LoadedModel
-from putratrademl.shipment.schemas import ModelManifest, PredictionResult
-
-
-class InferenceError(RuntimeError):
-    """Model inference or policy application failed."""
 
 
 def _predicted_index(proba: np.ndarray, manifest: ModelManifest) -> int:

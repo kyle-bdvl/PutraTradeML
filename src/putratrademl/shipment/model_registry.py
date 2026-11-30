@@ -10,24 +10,17 @@ from typing import Any
 
 from xgboost import XGBClassifier
 
-from putratrademl.shipment.schemas import ModelManifest
+from putratrademl.domain.errors import (
+    ModelLoadError,
+    ModelNotFoundError,
+    ModelRegistryError,
+)
+from putratrademl.domain.models import ModelManifest
 
 logger = logging.getLogger(__name__)
 
 SUPPORTED_TICKERS = frozenset({"1155.KL", "0097.KL"})
 TICKER_TO_SLUG = {"1155.KL": "maybank", "0097.KL": "vitrox"}
-
-
-class ModelRegistryError(RuntimeError):
-    """Base error for registry failures."""
-
-
-class ModelNotFoundError(ModelRegistryError):
-    """The requested ticker is not a supported model."""
-
-
-class ModelLoadError(ModelRegistryError):
-    """A supported model's artifact could not be loaded or verified."""
 
 
 @dataclass(frozen=True)

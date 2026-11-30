@@ -6,7 +6,8 @@ import math
 
 import pytest
 
-from putratrademl.shipment.feature_validator import FeatureValidationError, validate_features
+from putratrademl.domain.errors import FeatureValidationError
+from putratrademl.services.feature_validator import validate_features
 from putratrademl.shipment.model_registry import ModelRegistry
 
 

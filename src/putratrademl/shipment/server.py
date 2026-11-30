@@ -14,16 +14,19 @@ import grpc
 from grpc_health.v1 import health, health_pb2, health_pb2_grpc
 from grpc_reflection.v1alpha import reflection
 
-from putratrademl.proto import shipment_pb2, shipment_pb2_grpc
-from putratrademl.shipment.feature_validator import FeatureValidationError, validate_features
-from putratrademl.shipment.inference import InferenceError, predict
-from putratrademl.shipment.model_registry import (
+from putratrademl.domain.errors import (
+    FeatureValidationError,
+    InferenceError,
     ModelLoadError,
     ModelNotFoundError,
-    ModelRegistry,
+    ShapError,
 )
-from putratrademl.shipment.schemas import ModelManifest
-from putratrademl.shipment.shap_explainer import ShapError, attach_shap
+from putratrademl.domain.models import ModelManifest
+from putratrademl.proto import shipment_pb2, shipment_pb2_grpc
+from putratrademl.services.feature_validator import validate_features
+from putratrademl.shipment.inference import predict
+from putratrademl.shipment.model_registry import ModelRegistry
+from putratrademl.shipment.shap_explainer import attach_shap
 
 logger = logging.getLogger(__name__)
 
