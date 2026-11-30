@@ -1,0 +1,75 @@
+{
+  "ticker": "0097.KL",
+  "stock_name": "ViTrox",
+  "model_name": "XGBoost",
+  "model_version": "vitrox_xgboost_multiclassifier_baseline12_v1",
+  "model_type": "xgboost.XGBClassifier",
+  "feature_names": [
+    "rsi_14",
+    "macd_diff",
+    "price_to_sma20",
+    "sma20_to_sma50",
+    "adx_14",
+    "ret_std_10",
+    "volume_sma_ratio",
+    "klci_price_to_sma20",
+    "klci_macd_diff",
+    "klci_ret_std_10",
+    "vitrox_vs_klci_ret_5d",
+    "vitrox_vs_klci_rsi_diff"
+  ],
+  "class_mapping": {
+    "STILL": 0,
+    "UP": 1,
+    "DOWN": 2
+  },
+  "prediction_horizon": 5,
+  "label_thresholds": {
+    "up": 0.01,
+    "down": -0.01
+  },
+  "prediction_policy": "argmax",
+  "confidence_threshold": null,
+  "secondary_prediction_policy": {
+    "name": "directional_confidence_threshold",
+    "threshold": 0.35,
+    "note": "Evaluated separately in the notebook; not the primary prediction policy for this production artifact."
+  },
+  "hyperparameters": {
+    "objective": "multi:softprob",
+    "num_class": 3,
+    "eval_metric": "mlogloss",
+    "random_state": 42,
+    "n_jobs": 1,
+    "n_estimators": 30,
+    "learning_rate": 0.041,
+    "max_depth": 2,
+    "min_child_weight": 34,
+    "subsample": 0.8038,
+    "colsample_bytree": 0.7085,
+    "gamma": 0.5335,
+    "reg_alpha": 0.1445,
+    "reg_lambda": 4.6808
+  },
+  "training_data_start": "2019-03-19",
+  "training_data_end": "2026-11-20",
+  "training_data_cutoff": "2026-11-20",
+  "training_timestamp": "2026-11-30T09:09:18.493789+00:00",
+  "training_rows": 1870,
+  "training_class_distribution": {
+    "STILL": 0.24224598930481284,
+    "UP": 0.4090909090909091,
+    "DOWN": 0.34866310160427805
+  },
+  "model_artifact_format": "xgboost-json",
+  "shap_config": {
+    "method": "native_tree_pred_contribs",
+    "api": "XGBoost Booster.predict(pred_contribs=True)",
+    "background_file": "shap_background.npy",
+    "background_used": false,
+    "output_layout": "(samples, features, classes) after transpose of XGBoost 3.x output",
+    "predicted_class_indexing": "class axis follows class_mapping integer values",
+    "scale": "Raw class-margin contributions (log-odds-like). For the predicted class, base value + sum(feature contributions) = model margin; these are not probability percentage points."
+  },
+  "historical_evaluation_reference": "docs/historical_evaluation.md"
+}

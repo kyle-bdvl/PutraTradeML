@@ -1,4 +1,6 @@
-"""Script to compile Protocol Buffer definitions for PutraTradeML."""
+"""Generate Python protobuf/gRPC bindings for the shipment contract."""
+
+from __future__ import annotations
 
 import subprocess
 import sys
@@ -6,9 +8,10 @@ from pathlib import Path
 
 
 def generate_proto() -> int:
+    """Compile src/putratrademl/proto/shipment.proto in place."""
     repo_root = Path(__file__).resolve().parent.parent
     src_dir = repo_root / "src"
-    proto_file = src_dir / "putratrademl" / "proto" / "prediction.proto"
+    proto_file = src_dir / "putratrademl" / "proto" / "shipment.proto"
 
     if not proto_file.exists():
         print(f"Error: {proto_file} not found.", file=sys.stderr)
@@ -26,12 +29,12 @@ def generate_proto() -> int:
 
     print("Compiling protobuf stubs...")
     print(" ".join(cmd))
-    res = subprocess.run(cmd)
-    if res.returncode == 0:
+    result = subprocess.run(cmd, check=False)
+    if result.returncode == 0:
         print("Protobuf stubs generated successfully.")
     else:
         print("Failed to compile protobuf stubs.", file=sys.stderr)
-    return res.returncode
+    return result.returncode
 
 
 if __name__ == "__main__":

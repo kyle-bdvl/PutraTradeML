@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package putratrademl.shipment;
+
+// Model prediction labels. Integer values match the class indices used in the
+// training notebooks: 0 = STILL, 1 = UP, 2 = DOWN.
+enum ClassLabel {
+  CLASS_LABEL_UNSPECIFIED = 0;
+  STILL = 1;
+  UP = 2;
+  DOWN = 3;
+}
+
+// A single engineered numerical feature. Names are validated against the
+// model manifest; raw OHLCV is not accepted as a substitute.
+message NamedFeature {
+  string name = 1;
+  double value = 2;
+}
+
+message GetModelInfoRequest {
+  string ticker = 1;  // e.g. "1155.KL" or "0097.KL"
+}
+
+message ModelInfo {
+  string ticker = 1;
+  string model_name = 2;
+  string model_version = 3;
+  string model_type = 4;
+  int32 prediction_horizon = 5;
+  repeated ClassLabel class_labels = 6;
+  repeated string feature_names = 7;  // Exact order expected by the model.
+  int32 expected_feature_count = 8;
+  string training_data_cutoff = 9;
+  string training_timestamp = 10;
+  bool available = 11;
+  string prediction_policy = 12;
+}
+
+message PredictRequest {
+  string ticker = 1;
+  repeated NamedFeature features = 2;
+  // ISO-8601 observation/prediction timestamp. Empty means "now".
+  string prediction_timestamp = 3;
+}
+
+message ClassProbability {
+  ClassLabel label = 1;
+  double probability = 2;
+}
+
+// SHAP contribution for one engineered feature to the predicted class margin.
+message FeatureContribution {
+  string feature = 1;
+  double feature_value = 2;
+  double shap_value = 3;
+}
+
+message ModelReference {
+  string name = 1;
+  string version = 2;
+  int32 prediction_horizon = 3;
+}
+
+message PredictionExplanation {
+  repeated FeatureContribution predicted_class_shap = 1;
+  map<string, double> feature_values = 2;
+  // Documents the scale of shap_value (raw class margin, not probability).
+  string shap_scale = 3;
+  double shap_base_value = 4;
+}
+
+message PredictionMetadata {
+  string prediction_timestamp = 1;
+  bool experimental = 2;
+  string prediction_policy = 3;
+}
+
+message PredictResponse {
+  string ticker = 1;
+  ClassLabel prediction = 2;
+  string predicted_label = 3;
+  repeated ClassProbability probabilities = 4;
+  ModelReference model = 5;
+  PredictionExplanation explanation = 6;
+  PredictionMetadata metadata = 7;
+}
+
+service ShipmentService {
+  rpc GetModelInfo(GetModelInfoRequest) returns (ModelInfo);
+  rpc Predict(PredictRequest) returns (PredictResponse);
+}
