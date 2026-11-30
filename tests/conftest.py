@@ -13,7 +13,7 @@ SRC = ROOT / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from putratrademl.shipment.model_registry import ModelRegistry  # noqa: E402
+from putratrademl.adapters.outbound.registry import ModelRegistry  # noqa: E402
 
 
 @pytest.fixture(scope="session")

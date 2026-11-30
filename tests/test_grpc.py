@@ -10,8 +10,8 @@ from grpc_health.v1 import health_pb2, health_pb2_grpc
 from grpc_reflection.v1alpha import reflection_pb2, reflection_pb2_grpc
 
 from putratrademl.proto import shipment_pb2, shipment_pb2_grpc
-from putratrademl.shipment.model_registry import ModelRegistry
-from putratrademl.shipment.server import ServerConfig, build_server
+from putratrademl.adapters.inbound.grpc.server import ServerConfig, build_server
+from putratrademl.adapters.outbound.registry import ModelRegistry
 
 CASES = [
     ("1155.KL", "maybank"),

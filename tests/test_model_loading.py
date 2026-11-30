@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from putratrademl.domain.errors import ModelNotFoundError
-from putratrademl.shipment.model_registry import ModelRegistry
+from putratrademl.adapters.outbound.registry import ModelRegistry
 
 TICKERS = ("1155.KL", "0097.KL")
 

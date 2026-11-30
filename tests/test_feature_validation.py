@@ -8,7 +8,7 @@ import pytest
 
 from putratrademl.domain.errors import FeatureValidationError
 from putratrademl.services.feature_validator import validate_features
-from putratrademl.shipment.model_registry import ModelRegistry
+from putratrademl.adapters.outbound.registry import ModelRegistry
 
 
 @pytest.mark.parametrize("ticker", ["1155.KL", "0097.KL"])

@@ -1,4 +1,4 @@
-"""All domain exceptions shared by services and adapters."""
+"""All domain exceptions."""
 
 from __future__ import annotations
 

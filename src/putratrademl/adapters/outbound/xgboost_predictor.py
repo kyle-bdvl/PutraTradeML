@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from xgboost import DMatrix, XGBClassifier
 
-from putratrademl.domain.errors import InferenceError, ModelLoadError, ShapError
+from putratrademl.domain.errors import InferenceError, ShapError
 from putratrademl.domain.models import ModelManifest
 
 
@@ -107,22 +107,3 @@ class XGBoostPredictor:
             return _extract_class_contributions(raw, self.manifest, class_index)
         except Exception as exc:  # noqa: BLE001 - caller decides how to surface the error
             raise ShapError(f"SHAP computation failed: {exc}") from exc
-
-    @classmethod
-    def load(
-        cls, manifest: ModelManifest, model_path: Path, manifest_path: Path
-    ) -> "XGBoostPredictor":
-        """Load one artifact and verify its feature order against the manifest."""
-        if manifest.model_type != "xgboost.XGBClassifier":
-            raise ModelLoadError(f"Unsupported model type: {manifest.model_type!r}")
-
-        estimator = XGBClassifier()
-        estimator.load_model(str(model_path))
-        booster = estimator.get_booster()
-        booster_names = list(booster.feature_names or [])
-        if booster_names and booster_names != list(manifest.feature_names):
-            raise ModelLoadError(
-                "Model feature names do not match manifest order: "
-                f"model={booster_names}, manifest={list(manifest.feature_names)}"
-            )
-        return cls(manifest, estimator, model_path, manifest_path)

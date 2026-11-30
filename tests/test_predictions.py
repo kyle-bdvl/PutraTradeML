@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 from putratrademl.services.prediction_service import PredictionService
-from putratrademl.shipment.model_registry import ModelRegistry
+from putratrademl.adapters.outbound.registry import ModelRegistry
 
 CASES = [
     ("1155.KL", "maybank"),
