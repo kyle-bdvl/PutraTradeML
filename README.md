@@ -17,17 +17,26 @@ future backend work.
 
 ```text
 notebooks/                          # original training notebooks (unchanged)
-src/putratrademl/proto/shipment.proto
-src/putratrademl/proto/shipment_pb2*.py
-src/putratrademl/shipment/          # config, registry, validation, inference, SHAP, server
+src/putratrademl/
+├── proto/shipment.proto            # gRPC contract (unchanged location)
+├── proto/shipment_pb2*.py          # generated bindings
+├── domain/                         # models, errors, ports, prediction policies
+├── services/                       # feature validation, PredictionService
+├── adapters/inbound/grpc/          # servicer, mappers, error mapping, server
+├── adapters/outbound/              # registry, artifact loader, XGBoost predictor
+├── config.py, cli.py               # environment config and CLI
 artifacts/maybank/                  # model.json, manifest.json, background, example features
 artifacts/vitrox/
 scripts/export_models.py            # full-history retrain + artifact export
 scripts/generate_proto.py           # regenerate Python bindings
 scripts/make_grpcurl_requests.py    # build grpcurl request JSON from real features
 tests/                              # unit + in-process gRPC integration tests
+tests/golden/                       # pre-refactor numeric snapshots
 docs/historical_evaluation.md       # notebook results, kept separate from production claims
 ```
+
+The dependency rule is one-way: `domain` knows no transport or ML library,
+`services` imports only `domain`, and `adapters` translate between them.
 
 ## 1. Install dependencies
 
@@ -96,7 +105,7 @@ are loaded and verified; otherwise `NOT_SERVING`.
 
 ## 6. gRPC contract
 
-Package: `putratrademl.shipment`.
+Protobuf package: `putratrademl.shipment`; gRPC service: `ShipmentService`.
 
 - `ListModels(ListModelRequest) -> ListModelResponse`
   — just the tickers of the currently loaded models; call `GetModelInfo` for

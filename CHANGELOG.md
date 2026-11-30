@@ -1,3 +1,9 @@
+## Shipment service (2026-11-30)
+
+- `ListModels` now returns only the loaded tickers; full model metadata remains on `GetModelInfo`.
+- Restructured `src/putratrademl` into a hexagonal layout: `domain`, `services`, inbound gRPC adapter and outbound artifact/XGBoost adapters. gRPC contract and numeric outputs are unchanged (verified by `tests/golden`).
+- Removed notebook `.bak` / `Zone.Identifier` leftovers.
+
 # CHANGELOG — YTL Power 3-class notebook
 
 Notebook: `notebooks/ytl_xgboost_prediction_multiclassifier_new.ipynb`
