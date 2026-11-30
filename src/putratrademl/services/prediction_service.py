@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from putratrademl.domain.models import (
     DEFAULT_SHAP_SCALE,
     FeatureContribution,
+    FeatureInput,
     PredictionResult,
 )
 from putratrademl.domain.ports import ModelRegistryPort, Predictor
@@ -29,7 +30,7 @@ class PredictionService:
     def predict(
         self,
         ticker: str,
-        features: object,
+        features: FeatureInput,
         prediction_timestamp: str | None = None,
     ) -> PredictionResult:
         model = self._registry.get(ticker)
