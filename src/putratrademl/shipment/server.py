@@ -6,7 +6,6 @@ import argparse
 import logging
 import os
 import signal
-import sys
 from concurrent import futures
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -296,4 +295,3 @@ def main(argv: list[str] | None = None) -> None:
 
 if __name__ == "__main__":
     main()
-    sys.exit(0)
