@@ -1,0 +1,3 @@
+resourceNameMappings:
+  specs:
+    - ../src/putratrademl/proto/shipment.proto: shipment.proto

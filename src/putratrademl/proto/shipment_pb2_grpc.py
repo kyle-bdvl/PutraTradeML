@@ -34,6 +34,11 @@ class ShipmentServiceStub:
         Args:
             channel: A grpc.Channel.
         """
+        self.ListModels = channel.unary_unary(
+                '/putratrademl.shipment.ShipmentService/ListModels',
+                request_serializer=putratrademl_dot_proto_dot_shipment__pb2.ListModelRequest.SerializeToString,
+                response_deserializer=putratrademl_dot_proto_dot_shipment__pb2.ListModelResponse.FromString,
+                _registered_method=True)
         self.GetModelInfo = channel.unary_unary(
                 '/putratrademl.shipment.ShipmentService/GetModelInfo',
                 request_serializer=putratrademl_dot_proto_dot_shipment__pb2.GetModelInfoRequest.SerializeToString,
@@ -48,6 +53,12 @@ class ShipmentServiceStub:
 
 class ShipmentServiceServicer:
     """Missing associated documentation comment in .proto file."""
+
+    def ListModels(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
 
     def GetModelInfo(self, request, context):
         """Missing associated documentation comment in .proto file."""
@@ -64,6 +75,11 @@ class ShipmentServiceServicer:
 
 def add_ShipmentServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
+            'ListModels': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListModels,
+                    request_deserializer=putratrademl_dot_proto_dot_shipment__pb2.ListModelRequest.FromString,
+                    response_serializer=putratrademl_dot_proto_dot_shipment__pb2.ListModelResponse.SerializeToString,
+            ),
             'GetModelInfo': grpc.unary_unary_rpc_method_handler(
                     servicer.GetModelInfo,
                     request_deserializer=putratrademl_dot_proto_dot_shipment__pb2.GetModelInfoRequest.FromString,
@@ -84,6 +100,33 @@ def add_ShipmentServiceServicer_to_server(servicer, server):
  # This class is part of an EXPERIMENTAL API.
 class ShipmentService:
     """Missing associated documentation comment in .proto file."""
+
+    @staticmethod
+    def ListModels(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/putratrademl.shipment.ShipmentService/ListModels',
+            putratrademl_dot_proto_dot_shipment__pb2.ListModelRequest.SerializeToString,
+            putratrademl_dot_proto_dot_shipment__pb2.ListModelResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
 
     @staticmethod
     def GetModelInfo(request,

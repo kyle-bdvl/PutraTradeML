@@ -161,14 +161,16 @@ shipment/
 │   └── vitrox/
 │
 ├── src/
-│   └── shipment/
-│       ├── __init__.py
-│       ├── server.py
-│       ├── model_registry.py
-│       ├── inference.py
-│       ├── feature_validator.py
-│       ├── shap_explainer.py
-│       └── schemas.py
+│   └── putratrademl/
+│       ├── proto/                  # shipment.proto + generated bindings
+│       ├── domain/                 # models, errors, ports, policies
+│       ├── services/               # feature_validator, prediction_service
+│       ├── adapters/
+│       │   ├── inbound/grpc/       # servicer, mappers, errors, server
+│       │   └── outbound/           # registry, artifact_loader, xgboost_predictor
+│       ├── config.py
+│       ├── cli.py
+│       └── __init__.py, __main__.py
 │
 ├── tests/
 │   ├── test_model_loading.py
@@ -192,7 +194,16 @@ Adapt this structure to the existing repository instead of duplicating existing 
 
 Implement the following:
 
-#### A. GetModelInfo
+#### A. ListModels
+
+Returns only the tickers of the currently loaded models so a client can
+discover which models exist before requesting full metadata.
+
+Input: none.
+
+Output: repeated ticker strings. Use `GetModelInfo` for the full schema.
+
+#### B. GetModelInfo
 
 Returns information about a specific stock model.
 
@@ -214,7 +225,7 @@ Output:
 
 This endpoint allows a client to discover which model is available and precisely which features it expects.
 
-#### B. Predict
+#### C. Predict
 
 Accepts engineered features and returns a prediction.
 
@@ -246,7 +257,7 @@ Return a meaningful gRPC error for:
 
 Do not silently fill missing features with zero or arbitrary defaults.
 
-#### C. Health checking
+#### D. Health checking
 
 Implement the standard gRPC health checking protocol if practical.
 

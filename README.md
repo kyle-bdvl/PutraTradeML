@@ -17,17 +17,26 @@ future backend work.
 
 ```text
 notebooks/                          # original training notebooks (unchanged)
-src/putratrademl/proto/shipment.proto
-src/putratrademl/proto/shipment_pb2*.py
-src/putratrademl/shipment/          # config, registry, validation, inference, SHAP, server
+src/putratrademl/
+├── proto/shipment.proto            # gRPC contract (unchanged location)
+├── proto/shipment_pb2*.py          # generated bindings
+├── domain/                         # models, errors, ports, prediction policies
+├── services/                       # feature validation, PredictionService
+├── adapters/inbound/grpc/          # servicer, mappers, error mapping, server
+├── adapters/outbound/              # registry, artifact loader, XGBoost predictor
+├── config.py, cli.py               # environment config and CLI
 artifacts/maybank/                  # model.json, manifest.json, background, example features
 artifacts/vitrox/
 scripts/export_models.py            # full-history retrain + artifact export
 scripts/generate_proto.py           # regenerate Python bindings
 scripts/make_grpcurl_requests.py    # build grpcurl request JSON from real features
 tests/                              # unit + in-process gRPC integration tests
+tests/golden/                       # pre-refactor numeric snapshots
 docs/historical_evaluation.md       # notebook results, kept separate from production claims
 ```
+
+The dependency rule is one-way: `domain` knows no transport or ML library,
+`services` imports only `domain`, and `adapters` translate between them.
 
 ## 1. Install dependencies
 
@@ -73,6 +82,10 @@ are **not** treated as independent performance for these full-data models.
 uv run pytest -q
 ```
 
+`tests/golden/` holds numeric snapshots captured before the hexagonal refactor.
+They must keep passing unchanged; do not regenerate them when moving code
+between layers.
+
 ## 5. Start the gRPC server
 
 ```bash
@@ -91,13 +104,17 @@ Configuration environment variables:
 | `GRPC_MAX_WORKERS` | `10` | gRPC thread pool size |
 | `GRPC_ENABLE_REFLECTION` | `1` | Enable grpcurl reflection in dev |
 
-The standard gRPC health service reports `SERVING` only when **both** models
-are loaded and verified; otherwise `NOT_SERVING`.
+The standard gRPC health service reports `SERVING` when at least one model is
+loaded and no artifact failed verification; otherwise `NOT_SERVING`.
 
 ## 6. gRPC contract
 
-Package: `putratrademl.shipment`.
+Protobuf package: `putratrademl.shipment`; gRPC service: `ShipmentService`.
 
+- `ListModels(ListModelRequest) -> ListModelResponse`
+  — just the tickers of the currently loaded models, e.g.
+  `{"tickers":["0097.KL","1155.KL"]}`. Call `GetModelInfo` for the full schema
+  of one model.
 - `GetModelInfo(GetModelInfoRequest) -> ModelInfo`
   — ticker, version, horizon, class labels, exact ordered feature schema,
   training cutoff/timestamp, availability, policy.
@@ -154,6 +171,13 @@ grpcurl -plaintext localhost:50051 list putratrademl.shipment.ShipmentService
 grpcurl -plaintext -d '{}' localhost:50051 grpc.health.v1.Health.Check
 ```
 
+### List available models
+
+```bash
+grpcurl -plaintext -d '{}' localhost:50051 \
+  putratrademl.shipment.ShipmentService.ListModels
+```
+
 ### Model information
 
 ```bash
@@ -198,9 +222,13 @@ printf '%s' '{"ticker":"1155.KL","features":[]}' | grpcurl -plaintext -d @ local
 
 ## Design notes
 
-- Feature order is defined once, in each `manifest.json`; the registry,
-  validator, inference and SHAP modules all read it from there.
+- Feature order is defined once, in each `manifest.json`; the artifact loader,
+  validator, predictor and policies all read it from there.
 - Models are loaded once at startup, keyed by ticker, and cannot cross-load.
-- Inference logic is separate from gRPC transport logic.
-- Logging is `key=value` structured lines via the standard `logging` module.
+- `domain` is pure Python. `services` owns validation and the single
+  prediction pipeline. `adapters/inbound/grpc` handles transport;
+  `adapters/outbound` handles artifact loading and XGBoost/SHAP.
+- A Go client should call `ListModels` to discover tickers at startup, then
+  `GetModelInfo` / `Predict` with those tickers; do not hardcode model metadata.
+- Logging uses the standard `logging` module.
 - Go backend integration is intentionally out of scope.

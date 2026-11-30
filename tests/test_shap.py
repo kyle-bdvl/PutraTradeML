@@ -4,11 +4,9 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from xgboost import DMatrix
 
-from putratrademl.shipment.inference import predict
-from putratrademl.shipment.model_registry import ModelRegistry
-from putratrademl.shipment.shap_explainer import attach_shap
+from putratrademl.services.prediction_service import PredictionService
+from putratrademl.adapters.outbound.registry import ModelRegistry
 
 CASES = [
     ("1155.KL", "maybank"),
@@ -23,9 +21,10 @@ def test_shap_matches_manifest_and_request(
     ticker: str,
     slug: str,
 ) -> None:
-    model = registry.get(ticker)
+    service = PredictionService(registry)
+    model = service.get_model(ticker)
     values = example_features[slug]
-    result = attach_shap(predict(model, values), model, values)
+    result = service.predict(ticker, values)
 
     assert [item.feature for item in result.shap_contributions] == list(model.manifest.feature_names)
     for item in result.shap_contributions:
@@ -42,17 +41,14 @@ def test_shap_is_indexed_to_predicted_class_margin(
     ticker: str,
     slug: str,
 ) -> None:
-    model = registry.get(ticker)
+    service = PredictionService(registry)
+    model = service.get_model(ticker)
     values = example_features[slug]
     manifest = model.manifest
-    result = attach_shap(predict(model, values), model, values)
+    result = service.predict(ticker, values)
     class_index = manifest.class_mapping[result.predicted_label]
 
-    dmatrix = DMatrix(
-        [[values[name] for name in manifest.feature_names]],
-        feature_names=list(manifest.feature_names),
-    )
-    raw = np.asarray(model.booster.predict(dmatrix, pred_contribs=True))
+    raw = model.raw_contributions(values)
     expected_margin = float(raw[0, class_index, -1] + raw[0, class_index, :-1].sum())
     actual_margin = result.shap_base_value + sum(
         item.shap_value for item in result.shap_contributions

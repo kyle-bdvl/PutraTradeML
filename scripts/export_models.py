@@ -27,7 +27,7 @@ import yfinance as yf
 from sklearn.utils.class_weight import compute_sample_weight
 from xgboost import XGBClassifier
 
-from putratrademl.shipment.schemas import ModelManifest
+from putratrademl.domain.models import ModelManifest
 
 KLCI_TICKER = "^KLSE"
 HORIZON = 5

@@ -1,0 +1,60 @@
+{
+  "predicted_label": "STILL",
+  "probabilities": {
+    "STILL": 0.3936956226825714,
+    "UP": 0.30798786878585815,
+    "DOWN": 0.29831650853157043
+  },
+  "shap_contributions": [
+    {
+      "feature": "rsi_14",
+      "shap_value": 0.0006225199322216213
+    },
+    {
+      "feature": "macd_diff",
+      "shap_value": 0.006483791396021843
+    },
+    {
+      "feature": "price_to_sma20",
+      "shap_value": 0.0008097121026366949
+    },
+    {
+      "feature": "sma20_to_sma50",
+      "shap_value": 0.023993628099560738
+    },
+    {
+      "feature": "adx_14",
+      "shap_value": 0.06308852136135101
+    },
+    {
+      "feature": "ret_std_10",
+      "shap_value": 0.11179935187101364
+    },
+    {
+      "feature": "volume_sma_ratio",
+      "shap_value": -0.00042320764623582363
+    },
+    {
+      "feature": "klci_price_to_sma20",
+      "shap_value": -0.00021022582950536162
+    },
+    {
+      "feature": "klci_macd_diff",
+      "shap_value": -0.039092980325222015
+    },
+    {
+      "feature": "klci_ret_std_10",
+      "shap_value": 0.018042216077446938
+    },
+    {
+      "feature": "maybank_vs_klci_ret_5d",
+      "shap_value": -0.0014589960919693112
+    },
+    {
+      "feature": "maybank_vs_klci_rsi_diff",
+      "shap_value": 0.013107335194945335
+    }
+  ],
+  "shap_base_value": -0.00482464674860239,
+  "shap_scale": "Raw class-margin contributions (log-odds-like). For the predicted class, base value + sum(feature contributions) = model margin; these are not probability percentage points."
+}

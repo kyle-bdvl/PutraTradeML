@@ -7,7 +7,8 @@ from pathlib import Path
 
 import pytest
 
-from putratrademl.shipment.model_registry import ModelNotFoundError, ModelRegistry
+from putratrademl.domain.errors import ModelNotFoundError
+from putratrademl.adapters.outbound.registry import ModelRegistry
 
 TICKERS = ("1155.KL", "0097.KL")
 
@@ -18,8 +19,8 @@ def test_maybank_and_vitrox_models_load(registry: ModelRegistry) -> None:
     for ticker in TICKERS:
         model = registry.get(ticker)
         assert model.manifest.ticker == ticker
-        assert model.model_path.is_file()
-        assert model.estimator is not None
+        assert model.model_path is not None and model.model_path.is_file()
+        assert model.feature_names == list(model.manifest.feature_names)
 
 
 def test_unsupported_ticker_is_rejected(registry: ModelRegistry) -> None:
@@ -45,4 +46,4 @@ def test_metadata_matches_manifests(registry: ModelRegistry, artifact_dir: Path)
 def test_booster_feature_order_matches_manifest(registry: ModelRegistry) -> None:
     for ticker in TICKERS:
         model = registry.get(ticker)
-        assert list(model.booster.feature_names or []) == list(model.manifest.feature_names)
+        assert model.feature_names == list(model.manifest.feature_names)

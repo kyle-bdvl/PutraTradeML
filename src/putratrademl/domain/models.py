@@ -5,9 +5,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Mapping, Sequence
 
+from putratrademl.domain.errors import ManifestError
 
-class ManifestError(ValueError):
-    """Raised when a model manifest is malformed or internally inconsistent."""
+DEFAULT_SHAP_SCALE = (
+    "Raw class-margin contributions (log-odds-like). For the predicted class, "
+    "base value + sum(feature contributions) = model margin; these are not "
+    "probability percentage points."
+)
 
 
 @dataclass(frozen=True)

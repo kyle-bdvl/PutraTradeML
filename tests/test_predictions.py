@@ -3,11 +3,10 @@
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 import pytest
 
-from putratrademl.shipment.inference import predict
-from putratrademl.shipment.model_registry import ModelRegistry
+from putratrademl.services.prediction_service import PredictionService
+from putratrademl.adapters.outbound.registry import ModelRegistry
 
 CASES = [
     ("1155.KL", "maybank"),
@@ -22,8 +21,9 @@ def test_valid_prediction_with_three_probabilities(
     ticker: str,
     slug: str,
 ) -> None:
-    model = registry.get(ticker)
-    result = predict(model, example_features[slug])
+    service = PredictionService(registry)
+    result = service.predict(ticker, example_features[slug])
+    model = service.get_model(ticker)
 
     assert result.ticker == ticker
     assert result.predicted_label in {"STILL", "UP", "DOWN"}
@@ -42,15 +42,12 @@ def test_matches_direct_model_probabilities(
     ticker: str,
     slug: str,
 ) -> None:
-    model = registry.get(ticker)
+    service = PredictionService(registry)
     values = example_features[slug]
-    result = predict(model, values)
+    result = service.predict(ticker, values)
+    model = service.get_model(ticker)
 
-    frame = pd.DataFrame(
-        [[values[name] for name in model.manifest.feature_names]],
-        columns=list(model.manifest.feature_names),
-    )
-    direct = np.asarray(model.estimator.predict_proba(frame))[0]
+    direct = model.predict_proba(values)
     for label, index in model.manifest.class_mapping.items():
         assert result.probabilities[label] == pytest.approx(float(direct[index]), abs=1e-12)
 
@@ -62,8 +59,9 @@ def test_selected_policy_is_applied(
     ticker: str,
     slug: str,
 ) -> None:
-    model = registry.get(ticker)
-    result = predict(model, example_features[slug])
+    service = PredictionService(registry)
+    model = service.get_model(ticker)
+    result = service.predict(ticker, example_features[slug])
     probabilities = result.probabilities
 
     if model.manifest.prediction_policy == "argmax":

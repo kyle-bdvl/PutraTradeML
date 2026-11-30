@@ -8,3 +8,7 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Notebook and download leftovers
+*.bak
+*Zone.Identifier
