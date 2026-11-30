@@ -4,12 +4,9 @@ from __future__ import annotations
 
 import json
 import logging
-from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
 
-from xgboost import XGBClassifier
-
+from putratrademl.adapters.outbound.xgboost_predictor import XGBoostPredictor
 from putratrademl.domain.errors import (
     ModelLoadError,
     ModelNotFoundError,
@@ -23,30 +20,12 @@ SUPPORTED_TICKERS = frozenset({"1155.KL", "0097.KL"})
 TICKER_TO_SLUG = {"1155.KL": "maybank", "0097.KL": "vitrox"}
 
 
-@dataclass(frozen=True)
-class LoadedModel:
-    """A verified model/artifact pair owned by exactly one ticker."""
-
-    manifest: ModelManifest
-    estimator: XGBClassifier
-    model_path: Path
-    manifest_path: Path
-
-    @property
-    def ticker(self) -> str:
-        return self.manifest.ticker
-
-    @property
-    def booster(self) -> Any:
-        return self.estimator.get_booster()
-
-
 class ModelRegistry:
     """Eagerly load and verify all supported stock models."""
 
     def __init__(self, artifact_dir: Path | str) -> None:
         self.artifact_dir = Path(artifact_dir)
-        self._models: dict[str, LoadedModel] = {}
+        self._models: dict[str, XGBoostPredictor] = {}
         self._errors: dict[str, str] = {}
 
     def load(self) -> None:
@@ -77,22 +56,8 @@ class ModelRegistry:
                         f"{manifest.ticker!r} (expected {expected_slug!r})."
                     )
 
-                estimator = XGBClassifier()
-                estimator.load_model(str(model_path))
-                booster = estimator.get_booster()
-                booster_names = list(booster.feature_names or [])
-                if booster_names and booster_names != list(manifest.feature_names):
-                    raise ModelLoadError(
-                        "Model feature names do not match manifest order: "
-                        f"model={booster_names}, manifest={list(manifest.feature_names)}"
-                    )
-
-                self._models[manifest.ticker] = LoadedModel(
-                    manifest=manifest,
-                    estimator=estimator,
-                    model_path=model_path,
-                    manifest_path=manifest_path,
-                )
+                predictor = XGBoostPredictor.load(manifest, model_path, manifest_path)
+                self._models[manifest.ticker] = predictor
                 logger.info(
                     "Loaded model ticker=%s version=%s features=%d from %s",
                     manifest.ticker,
@@ -109,7 +74,7 @@ class ModelRegistry:
         if missing:
             logger.error("No usable artifact for tickers: %s", ", ".join(missing))
 
-    def get(self, ticker: str) -> LoadedModel:
+    def get(self, ticker: str) -> XGBoostPredictor:
         """Return the model registered for ``ticker``."""
         if not isinstance(ticker, str) or not ticker.strip():
             raise ModelNotFoundError("Ticker must be a non-empty string.")

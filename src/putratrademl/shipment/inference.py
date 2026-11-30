@@ -6,11 +6,10 @@ from datetime import datetime, timezone
 from typing import Mapping
 
 import numpy as np
-import pandas as pd
 
 from putratrademl.domain.errors import InferenceError
 from putratrademl.domain.models import ModelManifest, PredictionResult
-from putratrademl.shipment.model_registry import LoadedModel
+from putratrademl.domain.ports import Predictor
 
 
 def _predicted_index(proba: np.ndarray, manifest: ModelManifest) -> int:
@@ -39,28 +38,13 @@ def _predicted_index(proba: np.ndarray, manifest: ModelManifest) -> int:
 
 
 def predict(
-    model: LoadedModel,
+    model: Predictor,
     feature_values: Mapping[str, float],
     prediction_timestamp: str | None = None,
 ) -> PredictionResult:
     """Run one prediction using values already validated against the manifest."""
     manifest = model.manifest
-    ordered_values = [float(feature_values[name]) for name in manifest.feature_names]
-    frame = pd.DataFrame([ordered_values], columns=list(manifest.feature_names))
-
-    try:
-        raw_proba = model.estimator.predict_proba(frame)
-    except Exception as exc:  # noqa: BLE001 - transport layer maps this to INTERNAL
-        raise InferenceError(f"XGBoost inference failed: {exc}") from exc
-
-    proba = np.asarray(raw_proba, dtype=float).reshape(-1)
-    if proba.shape != (len(manifest.class_mapping),):
-        raise InferenceError(
-            f"Expected {len(manifest.class_mapping)} class probabilities, got shape {proba.shape}"
-        )
-    if not np.all(np.isfinite(proba)):
-        raise InferenceError("Model returned non-finite class probabilities.")
-
+    proba = model.predict_proba(feature_values)
     predicted_index = _predicted_index(proba, manifest)
     probabilities = {
         label: float(proba[index]) for index, label in manifest.index_to_label.items()

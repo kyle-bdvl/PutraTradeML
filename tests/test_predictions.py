@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 import pytest
 
 from putratrademl.shipment.inference import predict
@@ -46,11 +45,7 @@ def test_matches_direct_model_probabilities(
     values = example_features[slug]
     result = predict(model, values)
 
-    frame = pd.DataFrame(
-        [[values[name] for name in model.manifest.feature_names]],
-        columns=list(model.manifest.feature_names),
-    )
-    direct = np.asarray(model.estimator.predict_proba(frame))[0]
+    direct = model.predict_proba(values)
     for label, index in model.manifest.class_mapping.items():
         assert result.probabilities[label] == pytest.approx(float(direct[index]), abs=1e-12)
 

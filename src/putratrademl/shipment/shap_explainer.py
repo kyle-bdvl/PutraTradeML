@@ -1,84 +1,28 @@
-"""SHAP explanations for the predicted class of an XGBoost prediction."""
+"""SHAP explanations for the predicted class of a model prediction."""
 
 from __future__ import annotations
 
 from dataclasses import replace
 from typing import Sequence
 
-import numpy as np
-import pandas as pd
-from xgboost import DMatrix
-
-from putratrademl.domain.errors import ShapError
 from putratrademl.domain.models import (
     DEFAULT_SHAP_SCALE,
     FeatureContribution,
-    ModelManifest,
     PredictionResult,
 )
+from putratrademl.domain.ports import Predictor
 from putratrademl.shipment.inference import predicted_class_index
-from putratrademl.shipment.model_registry import LoadedModel
-
-
-def _extract_class_contributions(
-    raw: np.ndarray, manifest: ModelManifest, class_index: int
-) -> tuple[np.ndarray, float]:
-    """Normalise native ``pred_contribs`` output to (n_features,) for one class."""
-    n_features = len(manifest.feature_names)
-    n_classes = len(manifest.class_mapping)
-
-    if raw.ndim == 3 and raw.shape[1] == n_classes and raw.shape[2] == n_features + 1:
-        # XGBoost 3.x multiclass: (samples, classes, features + 1).
-        contributions = np.transpose(raw[:, :, :-1], (0, 2, 1))
-        base_values = raw[:, :, -1]
-    elif raw.ndim == 3 and raw.shape[1] == n_features + 1 and raw.shape[2] == n_classes:
-        # Defensive fallback for alternative axis ordering.
-        contributions = raw[:, :-1, :]
-        base_values = raw[:, -1, :]
-    else:
-        raise ShapError(
-            f"Unexpected pred_contribs shape {raw.shape}; expected "
-            f"(1, {n_classes}, {n_features + 1})."
-        )
-
-    if raw.shape[0] < 1:
-        raise ShapError("pred_contribs returned no rows.")
-
-    values = np.asarray(contributions[0, :, class_index], dtype=float)
-    if values.shape != (n_features,):
-        raise ShapError(
-            f"SHAP class slice has shape {values.shape}, expected ({n_features},)."
-        )
-    if not np.all(np.isfinite(values)):
-        raise ShapError("SHAP returned non-finite contributions.")
-
-    base_value = float(base_values[0, class_index])
-    if not np.isfinite(base_value):
-        raise ShapError("SHAP returned a non-finite base value.")
-    return values, base_value
 
 
 def attach_shap(
     result: PredictionResult,
-    model: LoadedModel,
+    model: Predictor,
     feature_values: dict[str, float],
 ) -> PredictionResult:
     """Attach predicted-class SHAP values to an existing prediction result."""
     manifest = model.manifest
     class_index = predicted_class_index(result, manifest)
-    frame = pd.DataFrame(
-        [[feature_values[name] for name in manifest.feature_names]],
-        columns=list(manifest.feature_names),
-    )
-    dmatrix = DMatrix(frame, feature_names=list(manifest.feature_names))
-
-    try:
-        raw = np.asarray(
-            model.booster.predict(dmatrix, pred_contribs=True), dtype=float
-        )
-        values, base_value = _extract_class_contributions(raw, manifest, class_index)
-    except Exception as exc:  # noqa: BLE001 - caller decides how to surface the error
-        raise ShapError(f"SHAP computation failed: {exc}") from exc
+    values, base_value = model.explain(feature_values, class_index)
 
     contributions: Sequence[FeatureContribution] = tuple(
         FeatureContribution(
@@ -99,7 +43,7 @@ def attach_shap(
 
 
 def predict_with_shap(
-    model: LoadedModel,
+    model: Predictor,
     feature_values: dict[str, float],
     prediction_timestamp: str | None = None,
 ) -> PredictionResult:
