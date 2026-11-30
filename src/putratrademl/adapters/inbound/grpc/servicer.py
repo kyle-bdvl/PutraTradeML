@@ -70,7 +70,7 @@ class ShipmentServicer(shipment_pb2_grpc.ShipmentServiceServicer):
             result = self._service.predict(
                 ticker,
                 features_from_request(request),
-                request.prediction_timestamp or None,
+                now=request.prediction_timestamp or None,
             )
         except Exception as exc:  # noqa: BLE001 - mapped to a gRPC status below
             if not isinstance(

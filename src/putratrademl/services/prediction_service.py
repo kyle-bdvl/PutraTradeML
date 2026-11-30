@@ -8,6 +8,7 @@ from putratrademl.domain.models import (
     DEFAULT_SHAP_SCALE,
     FeatureContribution,
     FeatureInput,
+    ModelManifest,
     PredictionResult,
 )
 from putratrademl.domain.ports import ModelCatalog, Predictor
@@ -24,14 +25,27 @@ class PredictionService:
     def get_model(self, ticker: str) -> Predictor:
         return self._catalog.get(ticker)
 
+    def model_info(self, ticker: str) -> ModelManifest:
+        return self.get_model(ticker).manifest
+
     def list_tickers(self) -> list[str]:
         return list(self._catalog.available_tickers())
+
+    def list_models(self) -> list[str]:
+        return list(self._catalog.available_tickers())
+
+    def is_ready(self) -> bool:
+        return self._catalog.is_ready()
+
+    def errors(self) -> dict[str, str]:
+        return dict(self._catalog.errors())
 
     def predict(
         self,
         ticker: str,
         features: FeatureInput,
-        prediction_timestamp: str | None = None,
+        *,
+        now: str | None = None,
     ) -> PredictionResult:
         model = self._catalog.get(ticker)
         manifest = model.manifest
@@ -59,7 +73,7 @@ class PredictionService:
             ),
             shap_base_value=float(base_value),
             shap_scale=str(manifest.shap_config.get("scale", DEFAULT_SHAP_SCALE)),
-            prediction_timestamp=prediction_timestamp or datetime.now(timezone.utc).isoformat(),
+            prediction_timestamp=now or datetime.now(timezone.utc).isoformat(),
             prediction_policy=manifest.prediction_policy,
             model_name=manifest.model_name,
             model_version=manifest.model_version,
