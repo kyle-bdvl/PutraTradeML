@@ -98,6 +98,9 @@ are loaded and verified; otherwise `NOT_SERVING`.
 
 Package: `putratrademl.shipment`.
 
+- `ListModels(ListModelRequest) -> ListModelResponse`
+  — just the tickers of the currently loaded models; call `GetModelInfo` for
+  the full schema of one model.
 - `GetModelInfo(GetModelInfoRequest) -> ModelInfo`
   — ticker, version, horizon, class labels, exact ordered feature schema,
   training cutoff/timestamp, availability, policy.
@@ -152,6 +155,13 @@ grpcurl -plaintext localhost:50051 list putratrademl.shipment.ShipmentService
 
 ```bash
 grpcurl -plaintext -d '{}' localhost:50051 grpc.health.v1.Health.Check
+```
+
+### List available models
+
+```bash
+grpcurl -plaintext -d '{}' localhost:50051 \
+  putratrademl.shipment.ShipmentService.ListModels
 ```
 
 ### Model information

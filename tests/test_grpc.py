@@ -56,6 +56,11 @@ def test_get_model_info(stub: shipment_pb2_grpc.ShipmentServiceStub, ticker: str
     assert info.training_timestamp
 
 
+def test_list_models(stub: shipment_pb2_grpc.ShipmentServiceStub) -> None:
+    response = stub.ListModels(shipment_pb2.ListModelRequest())
+    assert list(response.tickers) == ["0097.KL", "1155.KL"]
+
+
 @pytest.mark.parametrize(("ticker", "slug"), CASES)
 def test_predict(
     stub: shipment_pb2_grpc.ShipmentServiceStub,

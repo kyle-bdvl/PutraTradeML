@@ -23,6 +23,7 @@ from putratrademl.shipment.model_registry import (
     ModelNotFoundError,
     ModelRegistry,
 )
+from putratrademl.shipment.schemas import ModelManifest
 from putratrademl.shipment.shap_explainer import ShapError, attach_shap
 
 logger = logging.getLogger(__name__)
@@ -62,6 +63,34 @@ class ShipmentServicer(shipment_pb2_grpc.ShipmentServiceServicer):
     def __init__(self, registry: ModelRegistry) -> None:
         self.registry = registry
 
+    @staticmethod
+    def _build_model_info(manifest: ModelManifest) -> shipment_pb2.ModelInfo:
+        """Build the shared discovery payload from a model manifest."""
+        return shipment_pb2.ModelInfo(
+            ticker=manifest.ticker,
+            model_name=manifest.model_name,
+            model_version=manifest.model_version,
+            model_type=manifest.model_type,
+            prediction_horizon=manifest.prediction_horizon,
+            class_labels=[shipment_pb2.ClassLabel.Value(label) for label in manifest.class_labels],
+            feature_names=list(manifest.feature_names),
+            expected_feature_count=len(manifest.feature_names),
+            training_data_cutoff=manifest.training_data_cutoff,
+            training_timestamp=manifest.training_timestamp,
+            available=True,
+            prediction_policy=manifest.prediction_policy,
+        )
+
+    def ListModels(
+        self,
+        request: shipment_pb2.ListModelRequest,
+        context: grpc.ServicerContext,
+    ) -> shipment_pb2.ListModelResponse:
+        """Return only the tickers of the currently loaded models."""
+        tickers = list(self.registry.available_tickers())
+        logger.info("ListModels count=%d tickers=%s", len(tickers), tickers)
+        return shipment_pb2.ListModelResponse(tickers=tickers)
+
     def GetModelInfo(
         self,
         request: shipment_pb2.GetModelInfoRequest,
@@ -79,20 +108,7 @@ class ShipmentServicer(shipment_pb2_grpc.ShipmentServiceServicer):
 
         manifest = model.manifest
         logger.info("GetModelInfo ticker=%s version=%s", ticker, manifest.model_version)
-        return shipment_pb2.ModelInfo(
-            ticker=manifest.ticker,
-            model_name=manifest.model_name,
-            model_version=manifest.model_version,
-            model_type=manifest.model_type,
-            prediction_horizon=manifest.prediction_horizon,
-            class_labels=[shipment_pb2.ClassLabel.Value(label) for label in manifest.class_labels],
-            feature_names=list(manifest.feature_names),
-            expected_feature_count=len(manifest.feature_names),
-            training_data_cutoff=manifest.training_data_cutoff,
-            training_timestamp=manifest.training_timestamp,
-            available=True,
-            prediction_policy=manifest.prediction_policy,
-        )
+        return self._build_model_info(manifest)
 
     def Predict(
         self,

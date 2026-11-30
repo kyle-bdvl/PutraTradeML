@@ -2,6 +2,14 @@ syntax = "proto3";
 
 package putratrademl.shipment;
 
+// Retrieve the available model tickers for the backend.
+message ListModelRequest{}
+
+// Only tickers; use GetModelInfo for the full model schema.
+message ListModelResponse{
+  repeated string tickers = 1;
+}
+
 // Model prediction labels. Integer values match the class indices used in the
 // training notebooks: 0 = STILL, 1 = UP, 2 = DOWN.
 enum ClassLabel {
@@ -87,6 +95,7 @@ message PredictResponse {
 }
 
 service ShipmentService {
+  rpc ListModels(ListModelRequest) returns (ListModelResponse);
   rpc GetModelInfo(GetModelInfoRequest) returns (ModelInfo);
   rpc Predict(PredictRequest) returns (PredictResponse);
 }
