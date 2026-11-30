@@ -5,9 +5,8 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from putratrademl.shipment.inference import predict
+from putratrademl.services.prediction_service import PredictionService
 from putratrademl.shipment.model_registry import ModelRegistry
-from putratrademl.shipment.shap_explainer import attach_shap
 
 CASES = [
     ("1155.KL", "maybank"),
@@ -22,9 +21,10 @@ def test_shap_matches_manifest_and_request(
     ticker: str,
     slug: str,
 ) -> None:
-    model = registry.get(ticker)
+    service = PredictionService(registry)
+    model = service.get_model(ticker)
     values = example_features[slug]
-    result = attach_shap(predict(model, values), model, values)
+    result = service.predict(ticker, values)
 
     assert [item.feature for item in result.shap_contributions] == list(model.manifest.feature_names)
     for item in result.shap_contributions:
@@ -41,10 +41,11 @@ def test_shap_is_indexed_to_predicted_class_margin(
     ticker: str,
     slug: str,
 ) -> None:
-    model = registry.get(ticker)
+    service = PredictionService(registry)
+    model = service.get_model(ticker)
     values = example_features[slug]
     manifest = model.manifest
-    result = attach_shap(predict(model, values), model, values)
+    result = service.predict(ticker, values)
     class_index = manifest.class_mapping[result.predicted_label]
 
     raw = model.raw_contributions(values)

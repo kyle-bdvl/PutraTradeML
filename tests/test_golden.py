@@ -12,10 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from putratrademl.services.feature_validator import validate_features
-from putratrademl.shipment.inference import predict
+from putratrademl.services.prediction_service import PredictionService
 from putratrademl.shipment.model_registry import ModelRegistry
-from putratrademl.shipment.shap_explainer import attach_shap
 
 CASES = [("1155.KL", "maybank"), ("0097.KL", "vitrox")]
 GOLDEN_DIR = Path(__file__).parent / "golden"
@@ -28,9 +26,7 @@ def test_pipeline_output_matches_golden_snapshot(
     ticker: str,
     slug: str,
 ) -> None:
-    model = registry.get(ticker)
-    values = validate_features(example_features[slug], model.manifest)
-    result = attach_shap(predict(model, values), model, values)
+    result = PredictionService(registry).predict(ticker, example_features[slug])
 
     snapshot = json.loads((GOLDEN_DIR / f"{slug}.json").read_text(encoding="utf-8"))
     assert result.predicted_label == snapshot["predicted_label"]

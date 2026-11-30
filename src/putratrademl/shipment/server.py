@@ -23,10 +23,8 @@ from putratrademl.domain.errors import (
 )
 from putratrademl.domain.models import ModelManifest
 from putratrademl.proto import shipment_pb2, shipment_pb2_grpc
-from putratrademl.services.feature_validator import validate_features
-from putratrademl.shipment.inference import predict
+from putratrademl.services.prediction_service import PredictionService
 from putratrademl.shipment.model_registry import ModelRegistry
-from putratrademl.shipment.shap_explainer import attach_shap
 
 logger = logging.getLogger(__name__)
 
@@ -64,6 +62,7 @@ class ShipmentServicer(shipment_pb2_grpc.ShipmentServiceServicer):
 
     def __init__(self, registry: ModelRegistry) -> None:
         self.registry = registry
+        self._service = PredictionService(registry)
 
     @staticmethod
     def _build_model_info(manifest: ModelManifest) -> shipment_pb2.ModelInfo:
@@ -122,27 +121,21 @@ class ShipmentServicer(shipment_pb2_grpc.ShipmentServiceServicer):
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, "ticker must not be empty")
 
         try:
-            model = self.registry.get(ticker)
+            result = self._service.predict(
+                ticker,
+                [(item.name, item.value) for item in request.features],
+                request.prediction_timestamp or None,
+            )
         except ModelNotFoundError as exc:
             context.abort(grpc.StatusCode.NOT_FOUND, str(exc))
         except ModelLoadError as exc:
             context.abort(grpc.StatusCode.UNAVAILABLE, str(exc))
-
-        try:
-            validated = validate_features(
-                [(item.name, item.value) for item in request.features],
-                model.manifest,
-            )
         except FeatureValidationError as exc:
             detail = f" ({', '.join(exc.details)})" if exc.details else ""
             context.abort(
                 grpc.StatusCode.INVALID_ARGUMENT,
                 f"{exc.code}: {exc.message}{detail}",
             )
-
-        try:
-            result = predict(model, validated, request.prediction_timestamp or None)
-            result = attach_shap(result, model, validated)
         except InferenceError as exc:
             logger.exception("Inference failed ticker=%s", ticker)
             context.abort(grpc.StatusCode.INTERNAL, f"INFERENCE_ERROR: {exc}")

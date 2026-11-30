@@ -22,3 +22,11 @@ class Predictor(Protocol):
         self, values: Mapping[str, float], class_index: int
     ) -> tuple[np.ndarray, float]:
         """Per-feature contributions for one class and the base value."""
+
+
+class ModelRegistryPort(Protocol):
+    """Registry lookups needed by the application service."""
+
+    def get(self, ticker: str) -> Predictor: ...
+
+    def available_tickers(self) -> tuple[str, ...]: ...
