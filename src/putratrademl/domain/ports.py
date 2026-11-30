@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
+from pathlib import Path
 from typing import Protocol
 
 import numpy as np
@@ -24,9 +25,16 @@ class Predictor(Protocol):
         """Per-feature contributions for one class and the base value."""
 
 
-class ModelRegistryPort(Protocol):
-    """Registry lookups needed by the application service."""
+PredictorFactory = Callable[[Path, ModelManifest], Predictor]
+
+
+class ModelCatalog(Protocol):
+    """What the service and gRPC layer need from a model catalog."""
 
     def get(self, ticker: str) -> Predictor: ...
 
     def available_tickers(self) -> tuple[str, ...]: ...
+
+    def is_ready(self) -> bool: ...
+
+    def errors(self) -> Mapping[str, str]: ...

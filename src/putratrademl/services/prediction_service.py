@@ -10,7 +10,7 @@ from putratrademl.domain.models import (
     FeatureInput,
     PredictionResult,
 )
-from putratrademl.domain.ports import ModelRegistryPort, Predictor
+from putratrademl.domain.ports import ModelCatalog, Predictor
 from putratrademl.domain.policies import select_class
 from putratrademl.services.feature_validator import validate_features
 
@@ -18,14 +18,14 @@ from putratrademl.services.feature_validator import validate_features
 class PredictionService:
     """Validate, infer, explain and build one prediction result."""
 
-    def __init__(self, registry: ModelRegistryPort) -> None:
-        self._registry = registry
+    def __init__(self, catalog: ModelCatalog) -> None:
+        self._catalog = catalog
 
     def get_model(self, ticker: str) -> Predictor:
-        return self._registry.get(ticker)
+        return self._catalog.get(ticker)
 
     def list_tickers(self) -> list[str]:
-        return list(self._registry.available_tickers())
+        return list(self._catalog.available_tickers())
 
     def predict(
         self,
@@ -33,7 +33,7 @@ class PredictionService:
         features: FeatureInput,
         prediction_timestamp: str | None = None,
     ) -> PredictionResult:
-        model = self._registry.get(ticker)
+        model = self._catalog.get(ticker)
         manifest = model.manifest
         values = validate_features(features, manifest)
 
