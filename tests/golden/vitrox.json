@@ -1,0 +1,60 @@
+{
+  "predicted_label": "UP",
+  "probabilities": {
+    "STILL": 0.2816305160522461,
+    "UP": 0.37352612614631653,
+    "DOWN": 0.3448433578014374
+  },
+  "shap_contributions": [
+    {
+      "feature": "rsi_14",
+      "shap_value": 0.028777791187167168
+    },
+    {
+      "feature": "macd_diff",
+      "shap_value": 0.029483452439308167
+    },
+    {
+      "feature": "price_to_sma20",
+      "shap_value": -0.0013880315236747265
+    },
+    {
+      "feature": "sma20_to_sma50",
+      "shap_value": 0.0009749052114784718
+    },
+    {
+      "feature": "adx_14",
+      "shap_value": 0.006721165496855974
+    },
+    {
+      "feature": "ret_std_10",
+      "shap_value": 0.007106101140379906
+    },
+    {
+      "feature": "volume_sma_ratio",
+      "shap_value": 0.00037712277844548225
+    },
+    {
+      "feature": "klci_price_to_sma20",
+      "shap_value": 0.01997140794992447
+    },
+    {
+      "feature": "klci_macd_diff",
+      "shap_value": 0.1189105436205864
+    },
+    {
+      "feature": "klci_ret_std_10",
+      "shap_value": 0.004578161984682083
+    },
+    {
+      "feature": "vitrox_vs_klci_ret_5d",
+      "shap_value": -0.008237550035119057
+    },
+    {
+      "feature": "vitrox_vs_klci_rsi_diff",
+      "shap_value": -0.0003325318393763155
+    }
+  ],
+  "shap_base_value": 0.00033064489252865314,
+  "shap_scale": "Raw class-margin contributions (log-odds-like). For the predicted class, base value + sum(feature contributions) = model margin; these are not probability percentage points."
+}
