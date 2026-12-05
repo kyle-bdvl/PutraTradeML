@@ -1,0 +1,51 @@
+$kind: grpc-example
+auth:
+  type: noauth
+request:
+  url: "{{address}}"
+  methodPath: putratrademl.shipment.ShipmentService.GetModelInfo
+  methodDescriptor: CoIFChtwdXRyYXRyYWRlbWxfc2hpcG1lbnQucHJvdG8SFXB1dHJhdHJhZGVtbC5zaGlwbWVudCIpChNHZXRNb2RlbEluZm9SZXF1ZXN0EhIKBnRpY2tlchgBIAEoCUICEAEi5wIKCU1vZGVsSW5mbxISCgZ0aWNrZXIYASABKAlCAhABEhYKCm1vZGVsX25hbWUYAiABKAlCAhABEhkKDW1vZGVsX3ZlcnNpb24YAyABKAlCAhABEhYKCm1vZGVsX3R5cGUYBCABKAlCAhABEh4KEnByZWRpY3Rpb25faG9yaXpvbhgFIAEoBUICEAESJAoMY2xhc3NfbGFiZWxzGAYgAygOMgpDbGFzc0xhYmVsQgIQARIZCg1mZWF0dXJlX25hbWVzGAcgAygJQgIQARIiChZleHBlY3RlZF9mZWF0dXJlX2NvdW50GAggASgFQgIQARIgChR0cmFpbmluZ19kYXRhX2N1dG9mZhgJIAEoCUICEAESHgoSdHJhaW5pbmdfdGltZXN0YW1wGAogASgJQgIQARIVCglhdmFpbGFibGUYCyABKAhCAhABEh0KEXByZWRpY3Rpb25fcG9saWN5GAwgASgJQgIQASpGCgpDbGFzc0xhYmVsEhsKF0NMQVNTX0xBQkVMX1VOU1BFQ0lGSUVEEAASCQoFU1RJTEwQARIGCgJVUBACEggKBERPV04QAzJvCg9TaGlwbWVudFNlcnZpY2USXAoMR2V0TW9kZWxJbmZvEioucHV0cmF0cmFkZW1sLnNoaXBtZW50LkdldE1vZGVsSW5mb1JlcXVlc3QaIC5wdXRyYXRyYWRlbWwuc2hpcG1lbnQuTW9kZWxJbmZv
+  message:
+    content: "{\r\n    \"ticker\":\"0097.KL\"\r\n}"
+response:
+  code: 0
+  metadata:
+    content-type: application/grpc
+  messages:
+    - id: 4f527a96-1d8d-4c62-8888-07b2202417a7
+      type: incoming
+      content: |-
+        {
+            "class_labels": [
+                "STILL",
+                "UP",
+                "DOWN"
+            ],
+            "feature_names": [
+                "rsi_14",
+                "macd_diff",
+                "price_to_sma20",
+                "sma20_to_sma50",
+                "adx_14",
+                "ret_std_10",
+                "volume_sma_ratio",
+                "klci_price_to_sma20",
+                "klci_macd_diff",
+                "klci_ret_std_10",
+                "maybank_vs_klci_ret_5d",
+                "maybank_vs_klci_rsi_diff"
+            ],
+            "ticker": "1155.KL",
+            "model_name": "XGBoost",
+            "model_version": "maybank_xgboost_multiclassifier_baseline12_v1",
+            "model_type": "xgboost.XGBClassifier",
+            "prediction_horizon": 5,
+            "expected_feature_count": 12,
+            "training_data_cutoff": "2026-11-20",
+            "training_timestamp": "2026-11-30T09:09:17.769909+00:00",
+            "available": true,
+            "prediction_policy": "directional_confidence_threshold"
+        }
+schema:
+  source: auto
+order: 1000

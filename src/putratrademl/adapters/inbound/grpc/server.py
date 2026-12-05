@@ -42,7 +42,6 @@ def build_server(
         if service.is_ready()
         else health_pb2.HealthCheckResponse.NOT_SERVING
     )
-    health_servicer.set("", status)
     health_servicer.set(SHIPMENT_SERVICE_NAME, status)
     health_pb2_grpc.add_HealthServicer_to_server(health_servicer, server)
 

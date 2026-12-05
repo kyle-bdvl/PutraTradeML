@@ -1,0 +1,24 @@
+$kind: grpc-example
+auth:
+  type: noauth
+request:
+  url: "{{address}}"
+  methodPath: putratrademl.shipment.ShipmentService.ListModels
+  methodDescriptor: CuYBChtwdXRyYXRyYWRlbWxfc2hpcG1lbnQucHJvdG8SFXB1dHJhdHJhZGVtbC5zaGlwbWVudCISChBMaXN0TW9kZWxSZXF1ZXN0IigKEUxpc3RNb2RlbFJlc3BvbnNlEhMKB3RpY2tlcnMYASADKAlCAhABMnIKD1NoaXBtZW50U2VydmljZRJfCgpMaXN0TW9kZWxzEicucHV0cmF0cmFkZW1sLnNoaXBtZW50Lkxpc3RNb2RlbFJlcXVlc3QaKC5wdXRyYXRyYWRlbWwuc2hpcG1lbnQuTGlzdE1vZGVsUmVzcG9uc2U=
+response:
+  code: 0
+  metadata:
+    content-type: application/grpc
+  messages:
+    - id: 7bc1e5e3-78e0-4b12-9203-364bd30c1ca5
+      type: incoming
+      content: |-
+        {
+            "tickers": [
+                "0097.KL",
+                "1155.KL"
+            ]
+        }
+schema:
+  source: auto
+order: 1000
