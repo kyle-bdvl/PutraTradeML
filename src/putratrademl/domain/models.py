@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any, Mapping, Sequence
+from typing import Any
 
 from putratrademl.domain.errors import ManifestError
+
+FeatureInput = Mapping[str, Any] | Sequence[tuple[str, Any]]
 
 DEFAULT_SHAP_SCALE = (
     "Raw class-margin contributions (log-odds-like). For the predicted class, "

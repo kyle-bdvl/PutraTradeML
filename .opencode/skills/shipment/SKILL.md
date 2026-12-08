@@ -163,13 +163,13 @@ shipment/
 ├── src/
 │   └── putratrademl/
 │       ├── proto/                  # shipment.proto + generated bindings
-│       ├── domain/                 # models, errors, ports, policies
+│       ├── domain/                 # models, errors, ModelCatalog/Predictor ports, policies
 │       ├── services/               # feature_validator, prediction_service
 │       ├── adapters/
 │       │   ├── inbound/grpc/       # servicer, mappers, errors, server
 │       │   └── outbound/           # registry, artifact_loader, xgboost_predictor
 │       ├── config.py
-│       ├── cli.py
+│       ├── cli.py                  # sole composition root: registry -> service -> server
 │       └── __init__.py, __main__.py
 │
 ├── tests/
@@ -375,7 +375,9 @@ Do not fabricate explanations if SHAP computation fails. Return an appropriate e
 
 ## 7. Model registry
 
-Implement a model registry that loads both stock models.
+Implement a format-agnostic model registry that loads both stock models. The
+artifact loader reads only `manifest.json`; a predictor factory injected by
+`cli.py` builds the backend-specific predictor from the artifact directory.
 
 The registry must:
 

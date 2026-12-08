@@ -6,7 +6,6 @@ import numpy as np
 import pytest
 
 from putratrademl.services.prediction_service import PredictionService
-from putratrademl.adapters.outbound.registry import ModelRegistry
 
 CASES = [
     ("1155.KL", "maybank"),
@@ -16,12 +15,11 @@ CASES = [
 
 @pytest.mark.parametrize(("ticker", "slug"), CASES)
 def test_shap_matches_manifest_and_request(
-    registry: ModelRegistry,
+    service: PredictionService,
     example_features: dict[str, dict[str, float]],
     ticker: str,
     slug: str,
 ) -> None:
-    service = PredictionService(registry)
     model = service.get_model(ticker)
     values = example_features[slug]
     result = service.predict(ticker, values)
@@ -36,12 +34,11 @@ def test_shap_matches_manifest_and_request(
 
 @pytest.mark.parametrize(("ticker", "slug"), CASES)
 def test_shap_is_indexed_to_predicted_class_margin(
-    registry: ModelRegistry,
+    service: PredictionService,
     example_features: dict[str, dict[str, float]],
     ticker: str,
     slug: str,
 ) -> None:
-    service = PredictionService(registry)
     model = service.get_model(ticker)
     values = example_features[slug]
     manifest = model.manifest

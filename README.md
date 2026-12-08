@@ -24,7 +24,7 @@ src/putratrademl/
 ├── services/                       # feature validation, PredictionService
 ├── adapters/inbound/grpc/          # servicer, mappers, error mapping, server
 ├── adapters/outbound/              # registry, artifact loader, XGBoost predictor
-├── config.py, cli.py               # environment config and CLI
+├── config.py, cli.py               # config and the sole composition root
 artifacts/maybank/                  # model.json, manifest.json, background, example features
 artifacts/vitrox/
 scripts/export_models.py            # full-history retrain + artifact export
@@ -37,6 +37,8 @@ docs/historical_evaluation.md       # notebook results, kept separate from produ
 
 The dependency rule is one-way: `domain` knows no transport or ML library,
 `services` imports only `domain`, and `adapters` translate between them.
+Inbound and outbound adapters never import each other; `cli.py` is the only
+composition root, wiring registry → `PredictionService` → gRPC server.
 
 ## 1. Install dependencies
 
@@ -109,7 +111,8 @@ loaded and no artifact failed verification; otherwise `NOT_SERVING`.
 
 ## 6. gRPC contract
 
-Protobuf package: `putratrademl.shipment`; gRPC service: `ShipmentService`.
+Protobuf wire package: `putratrademl.shipment` (not a Python module path);
+gRPC service: `ShipmentService`.
 
 - `ListModels(ListModelRequest) -> ListModelResponse`
   — just the tickers of the currently loaded models, e.g.
@@ -227,7 +230,8 @@ printf '%s' '{"ticker":"1155.KL","features":[]}' | grpcurl -plaintext -d @ local
 - Models are loaded once at startup, keyed by ticker, and cannot cross-load.
 - `domain` is pure Python. `services` owns validation and the single
   prediction pipeline. `adapters/inbound/grpc` handles transport;
-  `adapters/outbound` handles artifact loading and XGBoost/SHAP.
+  `adapters/outbound` handles artifact loading and XGBoost/SHAP. `cli.py`
+  alone imports both adapter families and injects the predictor factory.
 - A Go client should call `ListModels` to discover tickers at startup, then
   `GetModelInfo` / `Predict` with those tickers; do not hardcode model metadata.
 - Logging uses the standard `logging` module.

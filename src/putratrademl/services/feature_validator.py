@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
-from typing import Any
+from collections.abc import Mapping
 
 from putratrademl.domain.errors import FeatureValidationError
-from putratrademl.domain.models import ModelManifest
+from putratrademl.domain.models import FeatureInput, ModelManifest
 
 
 def validate_features(
-    features: Mapping[str, Any] | Sequence[tuple[str, Any]],
+    features: FeatureInput,
     manifest: ModelManifest,
 ) -> dict[str, float]:
     """Return values ordered/validated against ``manifest.feature_names``.

@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from xgboost import DMatrix, XGBClassifier
 
-from putratrademl.domain.errors import InferenceError, ShapError
+from putratrademl.domain.errors import InferenceError, ModelLoadError, ShapError
 from putratrademl.domain.models import ModelManifest
 
 
@@ -65,6 +65,34 @@ class XGBoostPredictor:
         self._estimator = estimator
         self.model_path = model_path
         self.manifest_path = manifest_path
+
+    @classmethod
+    def from_artifact(cls, directory: Path, manifest: ModelManifest) -> "XGBoostPredictor":
+        """Load one XGBoost artifact and verify it against the manifest."""
+        if manifest.model_type != "xgboost.XGBClassifier":
+            raise ModelLoadError(f"Unsupported model type: {manifest.model_type!r}")
+
+        model_path = directory / "model.json"
+        manifest_path = directory / "manifest.json"
+        if not model_path.is_file():
+            raise ModelLoadError(f"Missing {model_path.name}")
+
+        estimator = XGBClassifier()
+        try:
+            estimator.load_model(str(model_path))
+        except Exception as exc:  # noqa: BLE001 - surfaced as an unavailable artifact
+            raise ModelLoadError(
+                f"Failed to load XGBoost model {model_path}: {exc}"
+            ) from exc
+
+        predictor = cls(manifest, estimator, model_path, manifest_path)
+        booster_names = predictor.feature_names
+        if booster_names and booster_names != list(manifest.feature_names):
+            raise ModelLoadError(
+                "Model feature names do not match manifest order: "
+                f"model={booster_names}, manifest={list(manifest.feature_names)}"
+            )
+        return predictor
 
     @property
     def feature_names(self) -> list[str]:

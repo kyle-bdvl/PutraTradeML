@@ -12,3 +12,4 @@ wheels/
 # Notebook and download leftovers
 *.bak
 *Zone.Identifier
+*.env

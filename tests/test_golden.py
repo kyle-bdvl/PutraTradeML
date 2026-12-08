@@ -13,7 +13,6 @@ from pathlib import Path
 import pytest
 
 from putratrademl.services.prediction_service import PredictionService
-from putratrademl.adapters.outbound.registry import ModelRegistry
 
 CASES = [("1155.KL", "maybank"), ("0097.KL", "vitrox")]
 GOLDEN_DIR = Path(__file__).parent / "golden"
@@ -21,12 +20,12 @@ GOLDEN_DIR = Path(__file__).parent / "golden"
 
 @pytest.mark.parametrize(("ticker", "slug"), CASES)
 def test_pipeline_output_matches_golden_snapshot(
-    registry: ModelRegistry,
+    service: PredictionService,
     example_features: dict[str, dict[str, float]],
     ticker: str,
     slug: str,
 ) -> None:
-    result = PredictionService(registry).predict(ticker, example_features[slug])
+    result = service.predict(ticker, example_features[slug])
 
     snapshot = json.loads((GOLDEN_DIR / f"{slug}.json").read_text(encoding="utf-8"))
     assert result.predicted_label == snapshot["predicted_label"]

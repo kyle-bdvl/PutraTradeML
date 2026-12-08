@@ -1,4 +1,4 @@
-"""Command-line entry point for the shipment gRPC server."""
+"""Composition root: wire the outbound and inbound adapters together."""
 
 from __future__ import annotations
 
@@ -7,7 +7,10 @@ import logging
 from pathlib import Path
 
 from putratrademl.adapters.inbound.grpc.server import serve
+from putratrademl.adapters.outbound.registry import ModelRegistry
+from putratrademl.adapters.outbound.xgboost_predictor import XGBoostPredictor
 from putratrademl.config import ServerConfig
+from putratrademl.services.prediction_service import PredictionService
 
 
 def configure_logging() -> None:
@@ -17,8 +20,15 @@ def configure_logging() -> None:
     )
 
 
+def build_service(config: ServerConfig) -> PredictionService:
+    """Load the catalog and return the single application service."""
+    registry = ModelRegistry(config.artifact_dir, XGBoostPredictor.from_artifact)
+    registry.load()
+    return PredictionService(registry)
+
+
 def main(argv: list[str] | None = None) -> None:
-    """Parse CLI flags and start the gRPC server."""
+    """Parse CLI flags, build the service and start the gRPC server."""
     configure_logging()
     defaults = ServerConfig()
     parser = argparse.ArgumentParser(description="PutraTradeML shipment gRPC server")
@@ -36,4 +46,4 @@ def main(argv: list[str] | None = None) -> None:
         max_workers=args.max_workers,
         enable_reflection=defaults.enable_reflection and not args.no_reflection,
     )
-    serve(config)
+    serve(config, build_service(config))

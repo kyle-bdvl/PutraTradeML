@@ -2,6 +2,7 @@
 
 - `ListModels` now returns only the loaded tickers; full model metadata remains on `GetModelInfo`.
 - Restructured `src/putratrademl` into a hexagonal layout: `domain`, `services`, inbound gRPC adapter and outbound artifact/XGBoost adapters. gRPC contract and numeric outputs are unchanged (verified by `tests/golden`).
+- Tightened the composition root: `cli.py` alone imports both adapter families, injects the predictor factory into a format-agnostic registry, and builds the single `PredictionService` consumed by the gRPC server. `build_server(config, service)` now receives that service instead of constructing a registry.
 - Removed notebook `.bak` / `Zone.Identifier` leftovers.
 
 # CHANGELOG — YTL Power 3-class notebook

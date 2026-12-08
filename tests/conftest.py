@@ -14,6 +14,8 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 from putratrademl.adapters.outbound.registry import ModelRegistry  # noqa: E402
+from putratrademl.adapters.outbound.xgboost_predictor import XGBoostPredictor  # noqa: E402
+from putratrademl.services.prediction_service import PredictionService  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -23,10 +25,15 @@ def artifact_dir() -> Path:
 
 @pytest.fixture(scope="session")
 def registry(artifact_dir: Path) -> ModelRegistry:
-    instance = ModelRegistry(artifact_dir)
+    instance = ModelRegistry(artifact_dir, XGBoostPredictor.from_artifact)
     instance.load()
     assert instance.is_ready(), instance.errors()
     return instance
+
+
+@pytest.fixture(scope="session")
+def service(registry: ModelRegistry) -> PredictionService:
+    return PredictionService(registry)
 
 
 @pytest.fixture(scope="session")
